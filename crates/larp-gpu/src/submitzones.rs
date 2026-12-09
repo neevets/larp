@@ -152,6 +152,7 @@ pub(crate) fn submission() -> Opened {
 }
 
 impl Drop for Opened {
+    #[allow(clippy::drop_non_drop, reason = "The zone owns a profiling span when Tracy is enabled")]
     fn drop(&mut self) {
         if !larp_tracy::ON {
             return;
@@ -166,6 +167,7 @@ impl Drop for Opened {
 }
 
 /// The next stage of a submission (or the next part of a place).
+#[allow(clippy::drop_non_drop, reason = "The zone owns a profiling span when Tracy is enabled")]
 pub(crate) fn to(place: Place) {
     if !larp_tracy::ON {
         return;
