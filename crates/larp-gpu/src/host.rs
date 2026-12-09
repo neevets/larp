@@ -771,7 +771,7 @@ fn copy_runs_core(n: usize, get: impl Fn(usize) -> (usize, u64, u64)) -> Vec<Vec
                 kept_count -= clen - 1;
             } else {
                 let cluster = &mut items[start..end];
-                cluster.sort_unstable_by(|a, b| b.3.cmp(&a.3));
+                cluster.sort_unstable_by_key(|a| std::cmp::Reverse(a.3));
                 cluster_spans.0.clear();
                 let mut survivors = 0usize;
                 let mut last_survivor = 0usize;
@@ -1201,7 +1201,7 @@ fn host_ram_floor_from(value: Option<&str>) -> u64 {
 /// physical RAM: always when the floor is off or RAM could not be asked
 /// (an unanswerable host counts as room, as in Kelvaroq's gate).
 fn host_ram_ok_for(avail: Option<u64>, floor_mb: u64) -> bool {
-    floor_mb == 0 || avail.map_or(true, |a| (a >> 20) >= floor_mb)
+    floor_mb == 0 || avail.is_none_or(|a| (a >> 20) >= floor_mb)
 }
 
 /// Whether a new host copy may be made now: [`host_ram_ok_for`] at the
@@ -4501,7 +4501,6 @@ pub(crate) fn card_fetch_root_signature(device: &ID3D12Device) -> windows::core:
 /// card's memory off (`make_card_work`).
 /// shortcut: the final mixing is not one-to-one, so a change in one thread's
 /// steps changes its hash before that mixing, not certainly after it.
-
 pub(crate) const CARD_COMPARE_WIDE: &str = r#"
 cbuffer Span : register(b0) {
     uint first;
@@ -11160,10 +11159,10 @@ impl Host {
         // Copies of the textures the title reads by raw address
         // (`crate::copyback`), behind the lists that wrote them; every
         // host texture's layouts are as the lists leave them.
-        if !own {
-            if let Some(behind) = crate::copyback::behind(self, runs, this_submission, &mut noted.moves) {
-                lists.push(Some(behind));
-            }
+        if !own
+            && let Some(behind) = crate::copyback::behind(self, runs, this_submission, &mut noted.moves)
+        {
+            lists.push(Some(behind));
         }
         crate::submitzones::to(crate::submitzones::Place::Flush);
         batch.flush();
@@ -15369,7 +15368,7 @@ mod meter_tests {
     /// fails, so that isolation is never skipped.
     fn alone(name: &str, body: impl FnOnce()) {
         match std::env::var(ALONE) {
-            Ok(of) if of == name => return body(),
+            Ok(of) if of == name => body(),
             Ok(of) => panic!("{ALONE} is {of:?} in the process of test {name:?}"),
             Err(_) => start_alone(name),
         }

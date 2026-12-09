@@ -713,6 +713,7 @@ pub(crate) fn ready(
         }
     }
     let key = std::ptr::from_ref(heap) as usize;
+    #[allow(clippy::map_entry)]
     if !m.heaps.contains_key(&key) {
         // Held for the heap's life: not given back with a list's slots.
         let base = heap.dynamic(COPIES + 1)?;

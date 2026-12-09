@@ -1742,7 +1742,7 @@ fn progress_panel(made: u64, of: u64, loading_cache: bool) -> crate::overlay::Pa
     let title = larp_core::i18n::text(key);
     let count = format!("{made} / {of}");
     let count_w = larp_core::i18n::display_width(&count) as u16;
-    let filled = if of == 0 { u16::MAX } else { (made * u64::from(u16::MAX) / of) as u16 };
+    let filled = (made * u64::from(u16::MAX)).checked_div(of).map(|v| v as u16).unwrap_or(u16::MAX);
     Panel {
         columns: COLUMNS,
         rows: vec![

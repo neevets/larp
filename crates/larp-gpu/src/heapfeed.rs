@@ -334,6 +334,7 @@ fn take(src: usize, dst: *mut u8, len: usize) {
 /// Whether a consecutive queued copy `(arena, offset, at, len)` from the same
 /// staging arena buffer can be coalesced into the previous entry `(prev_arena,
 /// prev_offset, prev_at, prev_len, prev_pieces)` without introducing any gap.
+#[allow(clippy::too_many_arguments)]
 #[inline]
 fn can_coalesce_span(
     prev_arena: Option<usize>,

@@ -2822,10 +2822,10 @@ impl Shadow {
         }
         // Final ranges there (`crate::finals`): taken once per generation,
         // never asked about; the rest as below.
-        if crate::finals::touches(from, to) {
-            if let Some(bytes) = self.update_final(&outside(from, to, busy.clone())) {
-                return bytes;
-            }
+        if crate::finals::touches(from, to)
+            && let Some(bytes) = self.update_final(&outside(from, to, busy.clone()))
+        {
+            return bytes;
         }
         if !busy.is_empty() {
             // Around ranges shaders are writing: the gaps, each as below
@@ -3435,6 +3435,7 @@ static OPENED: AtomicU64 = AtomicU64::new(0);
 /// `from` to `until` the buffers that start at or below the address are the
 /// same ones in the same order, and those passed over before the holder end
 /// at or below `from`, so they hold no ask that begins there.
+#[allow(clippy::redundant_allocation)]
 struct Kept {
     opened: u64,
     from: u64,
@@ -3449,6 +3450,7 @@ struct Kept {
 /// one line of memory all of them write at every view made and every
 /// address looked up. [`Found::shared`] takes the copy's own count, for
 /// what outlives the ask or leaves the thread.
+#[allow(clippy::redundant_allocation)]
 pub(crate) enum Found {
     Kept(std::rc::Rc<Arc<Shadow>>),
     Shared(Arc<Shadow>),
@@ -5030,7 +5032,7 @@ mod tests {
         }
 
         // Single-byte diff at every offset 0..72 and unaligned sub-slice offsets 0..32.
-        let base = vec![0x11u8; 104];
+        let base = [0x11u8; 104];
         for start in 0..32 {
             let a = &base[start..start + 72];
             for pos in 0..72 {
@@ -5176,7 +5178,7 @@ mod grid_start_tests {
     /// buffer from `from`, and inside the copy.
     fn on_grid(offset: u64, element: u64, from: u64) -> bool {
         let at = LEAD + offset;
-        from != LEAD && from % LINE == 0 && from <= at && (at - from) % element == 0
+        from != LEAD && from.is_multiple_of(LINE) && from <= at && (at - from).is_multiple_of(element)
     }
 
     /// The two views two play runs left null: 12-byte elements in the
