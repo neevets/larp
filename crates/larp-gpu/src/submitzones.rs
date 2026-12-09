@@ -152,25 +152,27 @@ pub(crate) fn submission() -> Opened {
 }
 
 impl Drop for Opened {
+    #[allow(clippy::drop_non_drop, reason = "The zone owns a profiling span when Tracy is enabled")]
     fn drop(&mut self) {
         if !larp_tracy::ON {
             return;
         }
         // Its last stage, then itself, then the stage it interrupted
         // goes on: zones end in the order they began.
-        STAGE.with(|s| s.take());
-        self.zone.take();
+        drop(STAGE.with(|s| s.take()));
+        drop(self.zone.take());
         let outer = self.outer.take();
         STAGE.with(|s| *s.borrow_mut() = outer);
     }
 }
 
 /// The next stage of a submission (or the next part of a place).
+#[allow(clippy::drop_non_drop, reason = "The zone owns a profiling span when Tracy is enabled")]
 pub(crate) fn to(place: Place) {
     if !larp_tracy::ON {
         return;
     }
-    STAGE.with(|s| s.take());
+    drop(STAGE.with(|s| s.take()));
     let next = of(place);
     STAGE.with(|s| *s.borrow_mut() = Some(next));
 }

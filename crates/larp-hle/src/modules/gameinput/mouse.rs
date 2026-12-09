@@ -812,9 +812,7 @@ fn default_controls_save_path() -> PathBuf {
     if let Ok(exe) = std::env::current_exe()
         && let Some(bin) = exe.parent()
     {
-        if bin
-            .file_name()
-            .is_some_and(|n| n.eq_ignore_ascii_case("bin"))
+        if bin.file_name().is_some_and(|n| n.eq_ignore_ascii_case("bin"))
             && let Some(root) = bin.parent()
         {
             return root.join("controls.ini");
@@ -1114,7 +1112,8 @@ fn store() -> &'static Mutex<LiveStore> {
             .get("sensitivity")
             .or_else(|| custom.get("mouse_sensitivity"))
             .and_then(|s| s.parse::<f32>().ok())
-            && v.is_finite() && v >= 0.01
+            && v.is_finite()
+            && v >= 0.01
         {
             sens = v;
         }
@@ -3057,7 +3056,7 @@ fn eval_buttons(
     buttons
 }
 
-#[allow(clippy::too_many_arguments)]
+#[allow(clippy::too_many_arguments, reason = "Updates the existing controller fields in place")]
 fn apply_driving_overrides(
     cfg: &Bindings,
     keys: &[KeyState],

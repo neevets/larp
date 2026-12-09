@@ -1092,7 +1092,7 @@ mod copy {
     }
 
     /// The painted picture in `d`, blended over the middle of the output.
-    #[allow(clippy::too_many_arguments)]
+    #[allow(clippy::too_many_arguments, reason = "Takes the target, its dimensions, and the draw placement directly")]
     fn blended(
         host: &crate::host::Host,
         list: &ID3D12GraphicsCommandList,

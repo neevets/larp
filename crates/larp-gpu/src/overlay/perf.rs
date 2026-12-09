@@ -380,7 +380,7 @@ mod sampler {
             Pool::Upload => [168, 196, 92],
             Pool::ReadBack => [204, 164, 126],
             Pool::Diagnostics => [164, 164, 196],
-            Pool::AliasPool => [226, 232, 120],
+            Pool::Aliased => [226, 232, 120],
         }
     }
 

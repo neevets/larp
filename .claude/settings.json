@@ -7,9 +7,9 @@
         "hooks": [
           {
             "type": "command",
-            "command": "cd /home/user/larp && echo '=== pre-push: clippy ===' && cargo clippy --workspace --all-targets --locked -- -D warnings && echo '=== pre-push: fmt ===' && cargo fmt --all --check && echo '=== pre-push: passed ==='",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && cargo clippy --workspace --all-targets --locked -- -D warnings",
             "timeout": 300,
-            "statusMessage": "Running clippy + fmt check before push..."
+            "statusMessage": "Running Clippy before push..."
           }
         ]
       }

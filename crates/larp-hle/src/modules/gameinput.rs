@@ -1910,12 +1910,11 @@ mod host {
 
             assert_eq!(
                 keys.iter().map(|key| key.virtual_key).collect::<Vec<_>>(),
-                [b'A', b'B', b'Z']
+                *b"ABZ"
             );
             assert!(keys.iter().all(|key| key.code_point == 0 && !key.dead_key));
         }
     }
-
 }
 
 /// `LARP_TRAINER=1` (off by default): a page shared with a mod menu running inside the title

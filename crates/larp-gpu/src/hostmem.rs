@@ -96,8 +96,7 @@ pub(crate) enum Pool {
     /// The heaps the title's alias pool's host copies share
     /// (`crate::poolheap`); without sharing those copies are with the
     /// texture objects and the title memory copies.
-    #[allow(clippy::enum_variant_names)]
-    AliasPool,
+    Aliased,
 }
 
 /// Every pool, in [`Pool`]'s order.
@@ -114,7 +113,7 @@ pub(crate) const POOLS: [Pool; 13] = [
     Pool::Upload,
     Pool::ReadBack,
     Pool::Diagnostics,
-    Pool::AliasPool,
+    Pool::Aliased,
 ];
 const N: usize = POOLS.len();
 
@@ -134,7 +133,7 @@ impl Pool {
             Pool::Upload => ("pool.upload", "upload, staging"),
             Pool::ReadBack => ("pool.read_back", "read-backs"),
             Pool::Diagnostics => ("pool.diagnostics", "diagnostics"),
-            Pool::AliasPool => ("pool.alias_pool", "alias pool, shared"),
+            Pool::Aliased => ("pool.alias_pool", "alias pool, shared"),
         };
         larp_core::i18n::lookup(key).unwrap_or(fallback)
     }

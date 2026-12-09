@@ -285,15 +285,8 @@ pub fn ask(count: u32) -> u32 {
 /// Asks for a generator (1 DLSS, 2 FSR, 3 MVFG, 4 DittoSR; `None`: the
 /// default, DLSS where it can generate, else FSR), from any thread at any
 /// time; taken at the title's next present.
-#[allow(clippy::manual_unwrap_or_default, clippy::manual_unwrap_or)]
 pub fn ask_generator(which: Option<u32>) {
-    ASKED_GENERATOR.store(
-        match which {
-            Some(n @ (1..=4)) => n,
-            _ => 0,
-        },
-        Relaxed,
-    );
+    ASKED_GENERATOR.store(which.filter(|n| (1..=4).contains(n)).unwrap_or_default(), Relaxed);
 }
 
 /// For the settings menu: how frame generation stands against what was
@@ -1745,7 +1738,7 @@ fn evaluate(list: &ID3D12GraphicsCommandList, e: &Evaluation, index: u32) -> u32
     map.set_resource(c"DLSSG.Depth", inputs.copies.depth.as_raw());
     map.set_resource(
         c"DLSSG.HUDLess",
-        e.hudless.map_or(std::ptr::null_mut(), |t| t.as_raw()),
+        e.hudless.map_or(std::ptr::null_mut(), Interface::as_raw),
     );
     map.set_resource(c"DLSSG.UI", std::ptr::null_mut());
     map.set_resource(c"DLSSG.UIAlpha", std::ptr::null_mut());
@@ -2091,7 +2084,7 @@ fn switch(
 /// after the frames generated before it. False: the caller presents it as
 /// it always did (`plain`: it has to, the frame is read back at once), and
 /// nothing of ours waits to be shown.
-#[allow(clippy::too_many_arguments)]
+#[allow(clippy::too_many_arguments, reason = "Keeps the presentation inputs explicit at the DXGI boundary")]
 pub(crate) fn present(
     host: &Host,
     swap_chain: &IDXGISwapChain3,

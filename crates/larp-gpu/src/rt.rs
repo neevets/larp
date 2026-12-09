@@ -723,6 +723,8 @@ static DECLARED: Mutex<Vec<(String, [u64; 3])>> = Mutex::new(Vec::new());
 fn count(hash: &str, what: usize) {
     if let Some(k) = u64::from_str_radix(hash, 16).ok().and_then(larp_shader::emit::sites::program) {
         P[k][what].fetch_add(1, Ordering::Relaxed);
+        #[cfg(feature = "diagnostics")]
+        return;
     }
     #[cfg(feature = "diagnostics")]
     if what < 3 {
@@ -4457,7 +4459,7 @@ fn find(bound: Option<u64>, index: u32, id: u32) -> Option<Found> {
             Some(Found {
                 top,
                 back,
-                with_id: builds.iter().filter(|b| at(*b).is_some()).count(),
+                with_id: builds.iter().filter(|b| at(b).is_some()).count(),
                 alike: builds.iter().filter_map(at).all(|other| other == d),
                 kept: builds.len(),
                 index,
