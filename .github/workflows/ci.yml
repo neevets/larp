@@ -86,7 +86,7 @@ jobs:
           python3 - <<'PY'
           import os, re, sys
 
-          BIDI = re.compile(r'[‪-‮⁦-⁩‎‏؜]')
+          BIDI = re.compile('[%s-%s%s-%s%s%s%s]' % (chr(0x202A), chr(0x202E), chr(0x2066), chr(0x2069), chr(0x200E), chr(0x200F), chr(0x061C)))
           DROPPER = re.compile(
               r'(?i)(-EncodedCommand|\bDownloadString\b|\bDownloadFile\b|\bInvoke-WebRequest\b|\bInvoke-RestMethod\b|\bURLDownloadToFile\b|\bcertutil\b|\bbitsadmin\b)'
           )
